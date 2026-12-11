@@ -5,38 +5,55 @@
     <title>Master Barang - Asparagus Enterprise</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light p-4">
-<div class="container">
-    <h2 class="mb-4">Asparagus Enterprise</h2>
+<!-- 1. Hapus p-4 di sini -->
+<body class="bg-light">
+
+<!-- 2. Panggil Navbar tepat di bawah <body> -->
+<?php include resource_path('views/partials/navbar.blade.php'); ?>
+
+<div class="container pb-4">
+    <h3 class="mb-4">Master Barang</h3>
 
     <?php if (session('success')): ?>
         <div class="alert alert-success"><?= session('success') ?></div>
     <?php endif; ?>
 
+    <?php if (session('error')): ?>
+        <div class="alert alert-danger"><?= session('error') ?></div>
+    <?php endif; ?>
 
+    <?php if (isset($errors) && $errors->any()): ?>
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                <?php foreach ($errors->all() as $err): ?>
+                    <li><?= $err ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
 
     <div class="row">
         <div class="col-md-4">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">Tambah Barang </div>
+                <div class="card-header bg-primary text-white">Tambah Barang</div>
                 <div class="card-body">
                     <form action="<?= route('barang.store') ?>" method="POST">
                         <input type="hidden" name="_token" value="<?= csrf_token() ?>">
                         <div class="mb-3">
-                            <label>Nama Barang</label>
-                            <input type="text" name="nama" class="form-control" required placeholder="Contoh: Pupuk Urea">
+                            <label class="form-label">Nama Barang</label>
+                            <input type="text" name="nama" class="form-control" maxlength="45" required placeholder="Contoh: Pupuk Urea">
                         </div>
                         <div class="mb-3">
-                            <label>Jenis Barang</label>
+                            <label class="form-label">Jenis Barang</label>
                             <select name="jenis" class="form-select" required>
                                 <option value="p">Pupuk (p)</option>
                                 <option value="o">Obat (o)</option>
                                 <option value="b">Benih (b)</option>
-                                <option value="a">Alat Tulis (a)</option>
+                                <option value="a">Alat (a)</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label>Satuan</label>
+                            <label class="form-label">Satuan</label>
                             <select name="idsatuan" class="form-select" required>
                                 <?php foreach ($satuan as $s): ?>
                                     <option value="<?= $s->idsatuan ?>"><?= $s->nama_satuan ?></option>
@@ -44,20 +61,19 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label>Harga</label>
-                            <input type="number" name="harga" class="form-control" required placeholder="15000">
+                            <label class="form-label">Harga</label>
+                            <input type="number" name="harga" class="form-control" min="0" required placeholder="15000">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Simpan (Tanpa Input ID)</button>
+                        <button type="submit" class="btn btn-primary w-100">Simpan</button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <!-- Tabel Data Barang (Dari VIEW & STORED PROCEDURE) -->
         <div class="col-md-8">
             <div class="card shadow-sm">
                 <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                    <span>Data dari <code>v</code> / <code>s</code></span>
+                    <span>Data Barang (Total Jenis Filter: <?= $totalBarangTertentu ?? 0 ?>)</span>
                     <a href="<?= route('barang.index') ?>" class="btn btn-sm btn-secondary">Reset Filter</a>
                 </div>
                 <div class="card-body">
@@ -69,7 +85,7 @@
                             <input type="text" name="jenis2" class="form-control form-control-sm" placeholder="Jenis 2" value="<?= request('jenis2', 'Obat') ?>">
                         </div>
                         <div class="col-auto">
-                            <button type="submit" class="btn btn-sm btn-warning"></button>
+                            <button type="submit" class="btn btn-sm btn-warning">Filter</button>
                         </div>
                     </form>
 
@@ -112,5 +128,8 @@
         </div>
     </div>
 </div>
+
+<!-- 3. Tambahkan script Bootstrap sebelum </body> -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
